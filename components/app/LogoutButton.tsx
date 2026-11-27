@@ -8,7 +8,7 @@ export function LogoutButton({ label }: { label: string }) {
   return (
     <Button
       variant="ghost"
-      className="w-full justify-start px-3"
+      className="w-full !justify-start !px-3"
       onClick={async () => {
         await fetch("/api/auth/logout", { method: "POST" });
         router.replace("/login");
