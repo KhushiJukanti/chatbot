@@ -1,0 +1,356 @@
+// Sethu demo schema. See BUILD_PROMPT.md Section 5.
+// All ids are UUIDs; every table has createdAt/updatedAt; Parent -> Child -> logs cascade on delete.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Lang {
+  en
+  hi
+  hinglish
+  te
+}
+
+enum Role {
+  parent
+  admin
+}
+
+enum BehaviourArea {
+  sleep
+  eating
+  communication
+  social
+  emotions
+  repetitive_play
+  sensory
+  movement
+  self_care
+  safety
+}
+
+enum Direction {
+  want_less
+  want_more
+  just_watch
+}
+
+enum TrackStatus {
+  active
+  suggested
+  paused
+}
+
+enum TimeOfDay {
+  morning
+  afternoon
+  evening
+  night
+}
+
+enum Intensity {
+  mild
+  moderate
+  strong
+}
+
+enum EntrySource {
+  chat
+  quick_add
+  edit
+}
+
+enum LogKind {
+  note
+  voice
+}
+
+enum SessionType {
+  speech
+  occupational
+  behaviour
+  special_education
+  physio
+  group_play
+  parent_training
+  assessment
+}
+
+enum SessionMode {
+  in_person
+  online
+}
+
+enum MessageRole {
+  parent
+  manno
+}
+
+enum DraftStatus {
+  pending
+  clarifying
+  confirming
+  saved
+  expired
+}
+
+model Parent {
+  id             String    @id @default(uuid()) @db.Uuid
+  name           String
+  email          String    @unique // always stored lowercase
+  passwordHash   String
+  preferredLang  Lang      @default(en)
+  area           String?
+  lat            Float?
+  lng            Float?
+  role           Role      @default(parent)
+  consentAt      DateTime
+  voiceConsentAt DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  children      Child[]
+  savedSessions SavedSession[]
+  conversations Conversation[]
+  alerts        Alert[]
+  auditLogs     AuditLog[]
+}
+
+model Child {
+  id                String    @id @default(uuid()) @db.Uuid
+  parentId          String    @db.Uuid
+  firstName         String
+  nickname          String?
+  dob               DateTime? @db.Date
+  homePracticeGoals String[]  @default([])
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  parent            Parent             @relation(fields: [parentId], references: [id], onDelete: Cascade)
+  trackedBehaviours TrackedBehaviour[]
+  trackEntries      TrackEntry[]
+  activityLogs      ActivityLog[]
+  conversations     Conversation[]
+  alerts            Alert[]
+
+  @@index([parentId])
+}
+
+model TrackedBehaviour {
+  id        String        @id @default(uuid()) @db.Uuid
+  childId   String        @db.Uuid
+  name      String        @db.VarChar(60)
+  nameLocal String?       @db.VarChar(60)
+  area      BehaviourArea
+  direction Direction
+  active    Boolean       @default(true)
+  status    TrackStatus   @default(active)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  child   Child        @relation(fields: [childId], references: [id], onDelete: Cascade)
+  entries TrackEntry[]
+
+  @@index([childId])
+}
+
+model TrackEntry {
+  id                 String        @id @default(uuid()) @db.Uuid
+  childId            String        @db.Uuid
+  trackedBehaviourId String?       @db.Uuid
+  area               BehaviourArea
+  behaviour          String        @db.VarChar(120)
+  date               DateTime      @db.Date
+  timeOfDay          TimeOfDay?
+  count              Int           @default(1) // 1-50, enforced by Zod + DB check
+  intensity          Intensity?
+  durationMin        Int?
+  before             String?       @db.VarChar(200)
+  after              String?       @db.VarChar(200)
+  setting            String?
+  isNewSkill         Boolean       @default(false)
+  isLostSkill        Boolean       @default(false)
+  source             EntrySource
+  clientMessageId    String        @unique
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  child            Child             @relation(fields: [childId], references: [id], onDelete: Cascade)
+  trackedBehaviour TrackedBehaviour? @relation(fields: [trackedBehaviourId], references: [id], onDelete: SetNull)
+
+  @@index([childId, date])
+}
+
+model ActivityLog {
+  id              String    @id @default(uuid()) @db.Uuid
+  childId         String    @db.Uuid
+  kind            LogKind   @default(note)
+  caption         String    @db.VarChar(500)
+  tags            String[]  @default([])
+  activities      String[]  @default([])
+  mood            String?
+  sleepStart      DateTime?
+  sleepEnd        DateTime?
+  meals           Int? // 0-10; null = unknown, never coerced to 0
+  eventDate       DateTime  @db.Date
+  sourceLanguage  Lang
+  originalText    String
+  clientMessageId String    @unique
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  child Child @relation(fields: [childId], references: [id], onDelete: Cascade)
+
+  @@index([childId, eventDate])
+}
+
+model CdcCentre {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  address   String
+  area      String
+  city      String
+  lat       Float
+  lng       Float
+  phone     String
+  languages String[] @default([])
+  verified  Boolean  @default(false)
+  isDemo    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  sessions CdcSession[]
+}
+
+model CdcSession {
+  id           String      @id @default(uuid()) @db.Uuid
+  centreId     String      @db.Uuid
+  type         SessionType
+  title        String
+  ageMinMonths Int
+  ageMaxMonths Int
+  days         String[] // "mon".."sun"
+  startTime    String // "HH:mm", Asia/Kolkata
+  endTime      String
+  mode         SessionMode
+  languages    String[]    @default([])
+  feeText      String?
+  seats        Int?
+  validFrom    DateTime    @db.Date
+  validTo      DateTime    @db.Date
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  centre CdcCentre      @relation(fields: [centreId], references: [id], onDelete: Cascade)
+  saved  SavedSession[]
+
+  @@index([centreId])
+}
+
+model SavedSession {
+  id        String   @id @default(uuid()) @db.Uuid
+  parentId  String   @db.Uuid
+  sessionId String   @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  parent  Parent     @relation(fields: [parentId], references: [id], onDelete: Cascade)
+  session CdcSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@unique([parentId, sessionId])
+}
+
+model ApprovedTip {
+  id        String   @id @default(uuid()) @db.Uuid
+  topic     String
+  lang      Lang
+  text      String
+  source    String
+  isDemo    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([topic, lang])
+}
+
+model Conversation {
+  id        String   @id @default(uuid()) @db.Uuid
+  parentId  String   @db.Uuid
+  childId   String   @db.Uuid
+  state     Json?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  parent   Parent    @relation(fields: [parentId], references: [id], onDelete: Cascade)
+  child    Child     @relation(fields: [childId], references: [id], onDelete: Cascade)
+  messages Message[]
+  drafts   Draft[]
+
+  @@index([parentId, childId])
+}
+
+model Message {
+  id              String      @id @default(uuid()) @db.Uuid
+  conversationId  String      @db.Uuid
+  role            MessageRole
+  text            String
+  lang            Lang
+  card            Json?
+  clientMessageId String      @unique
+  flagged         Boolean     @default(false)
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  alerts       Alert[]
+
+  @@index([conversationId, createdAt])
+}
+
+model Draft {
+  id             String      @id @default(uuid()) @db.Uuid
+  conversationId String      @db.Uuid
+  payload        Json
+  status         DraftStatus @default(pending)
+  expiresAt      DateTime
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+}
+
+model Alert {
+  id        String   @id @default(uuid()) @db.Uuid
+  parentId  String   @db.Uuid
+  childId   String   @db.Uuid
+  messageId String   @db.Uuid
+  category  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  parent  Parent  @relation(fields: [parentId], references: [id], onDelete: Cascade)
+  child   Child   @relation(fields: [childId], references: [id], onDelete: Cascade)
+  message Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+}
+
+model AuditLog {
+  id            String   @id @default(uuid()) @db.Uuid
+  parentId      String   @db.Uuid
+  tool          String
+  argsRedacted  Json
+  resultSummary String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  parent Parent @relation(fields: [parentId], references: [id], onDelete: Cascade)
+
+  @@index([parentId, createdAt])
+}
+
+// Note: login rate limiting is kept in process memory for the demo (see DECISIONS.md).
