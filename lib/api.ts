@@ -47,3 +47,19 @@ export function clientIp(req: Request): string {
   const fwd = req.headers.get("x-forwarded-for");
   return fwd?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || "unknown";
 }
+
+/** Parse URL search params with a Zod schema. Returns data, or a ready 422 response. */
+export function parseQuery<T>(
+  req: Request,
+  schema: ZodType<T, ZodTypeDef, unknown>,
+): { data: T } | { response: NextResponse } {
+  const params = Object.fromEntries(new URL(req.url).searchParams.entries());
+  const result = schema.safeParse(params);
+  if (!result.success) {
+    return { response: apiError(422, "invalid_input", "Some fields are invalid", zodDetails(result.error)) };
+  }
+  return { data: result.data };
+}
+
+export const unauthorized = () => apiError(401, "unauthorized", "Please log in");
+export const childNotFound = () => apiError(404, "not_found", "Child not found");

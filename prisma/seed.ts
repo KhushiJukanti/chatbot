@@ -66,11 +66,15 @@ const PLANS: BehaviourPlan[] = [
 const TIMES: TimeOfDay[] = ["morning", "afternoon", "evening", "night"];
 const INTENSITIES: Intensity[] = ["mild", "moderate", "mild", "moderate", "strong"];
 
-/** Spread `total` events over the given days deterministically (round-robin, stepping by 3). */
-function spread(total: number, days: DateTime[]): Map<string, number> {
+// Mixed weekday order so small counts don't all land at the start of the week.
+const DAY_ORDER = [0, 3, 6, 2, 5, 1, 4];
+
+/** Spread `total` events over the given days deterministically; `offset` varies the pattern per behaviour. */
+function spread(total: number, days: DateTime[], offset: number): Map<string, number> {
+  const order = DAY_ORDER.filter((d) => d < days.length);
   const out = new Map<string, number>();
   for (let i = 0; i < total; i++) {
-    const day = days[(i * 3) % days.length]!;
+    const day = days[order[(i + offset) % order.length]!]!;
     const key = day.toISODate()!;
     out.set(key, (out.get(key) ?? 0) + 1);
   }
@@ -131,7 +135,7 @@ async function main() {
     for (let w = 0; w < 3; w++) {
       const weekStart = thisMonday.minus({ weeks: 2 - w });
       const days = Array.from({ length: 7 }, (_, i) => weekStart.plus({ days: i })).filter((d) => d <= today);
-      const perDay = spread(plan.weeklyTotals[w]!, days);
+      const perDay = spread(plan.weeklyTotals[w]!, days, PLANS.indexOf(plan) * 2);
       let k = 0;
       for (const [iso, count] of perDay) {
         const abc = plan.abc?.[k % plan.abc.length];

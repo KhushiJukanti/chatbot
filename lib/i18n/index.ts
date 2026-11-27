@@ -26,3 +26,11 @@ export function t(lang: Lang, key: MessageKey): string {
 export function translator(lang: Lang) {
   return (key: MessageKey) => t(lang, key);
 }
+
+/** Look up a UI string and fill `{placeholders}`. */
+export function tf(lang: Lang, key: MessageKey, vars: Record<string, string | number>): string {
+  return t(lang, key).replace(/\{(\w+)\}/g, (m, name: string) => (name in vars ? String(vars[name]) : m));
+}
+
+/** Locale for Intl date formatting per UI language. */
+export const dateLocale: Record<Lang, string> = { en: "en-IN", hi: "hi-IN", hinglish: "en-IN", te: "te-IN" };

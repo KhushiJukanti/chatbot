@@ -26,7 +26,9 @@ The full spec is in [`BUILD_PROMPT.md`](BUILD_PROMPT.md). Design choices are in 
 4. `pnpm prisma migrate dev`. The tables then appear in pgAdmin under *sethu_demo › Schemas › public › Tables*.
 5. `pnpm prisma db seed`
 6. `pnpm dev`, then open http://localhost:3000. Sign up, or use a demo account.
-7. `pnpm test` runs the unit tests. E2E tests and Manno evals arrive in later phases.
+7. `pnpm test` runs unit tests, plus API integration tests if `DATABASE_URL_TEST` is set.
+   For those, create a second database (e.g. `CREATE DATABASE sethu_test OWNER sethu_app;`). Its name must contain "test".
+   The tests migrate and seed it before running. E2E tests and Manno evals arrive in later phases.
 
 ### Demo accounts (created by the seed)
 
@@ -48,7 +50,7 @@ The full spec is in [`BUILD_PROMPT.md`](BUILD_PROMPT.md). Design choices are in 
 ## Build status
 
 - [x] **Phase 1:** foundation, sign up / log in, onboarding, sidebar, Settings, delete account, i18n (EN/HI/Hinglish/TE)
-- [ ] Phase 2: Track sheet
+- [x] **Phase 2:** Track sheet (weekly grid, Quick add, day details, trends, positive firsts, "worth discussing" badges, PDF export)
 - [ ] Phase 3: CDC sessions
 - [ ] Phase 4: Chat with Manno
 - [ ] Phase 5 (optional): voice + polish

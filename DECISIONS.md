@@ -26,3 +26,22 @@ Choices made where the spec was open or ambiguous. Each uses the safest reading.
 | 18 | Tests without a DB | Auth route tests use an in-memory Prisma fake (`tests/helpers/fake-db.ts`) | Unit tests run anywhere. CI also runs `migrate deploy` + seed against real Postgres. |
 | 19 | Placeholders | Track sheet, CDC sessions, Chat and Timeline are placeholder pages in Phase 1 | Filled in Phases 2–5. |
 | 20 | LLM provider | `LLM_PROVIDER=groq` (key supplied by the user, kept in `.env` only) | The provider is behind the `LlmProvider` interface in Phase 4. |
+
+## Phase 2
+
+| # | Topic | Decision | Why |
+|---|---|---|---|
+| 21 | Rule windows | Rules 1 (safety) and 2 (lost skill) look at the **4 weeks ending with the shown week**. Rules 4 and 5 look at the shown week only. | "Came up lately" needs a window; 4 weeks matches the longest export. TODO: review. |
+| 22 | Rule 3 "min 5/week" | The two most recent weeks (W-1 and W) must each be ≥ 5, and W-2 must be > 0. Each step must be ≥ +50 % (inclusive, so 6 → 9 counts). | A rise from zero isn't a percentage. TODO: review. |
+| 23 | Rule 4 "new behaviour" | New = no entries for that behaviour in the 4 weeks before the shown week; seen on ≥ 4 **distinct days**. **Not applied to `want_more` behaviours.** | A new skill showing up often is good news, not something to flag. TODO: review. |
+| 24 | Rule 5 | Counts distinct days with any `strong` entry, not the number of entries. | Matches "on ≥ 3 days". |
+| 25 | Part-week trend | For the current week, "vs last week" compares with last week **up to the same weekday**. | Otherwise every Monday would read "↓ fewer". |
+| 26 | Grid rows | Rows are tracked behaviours with status `active` or `paused` (paused rows are greyed). `suggested` behaviours (from Manno, Phase 4) are hidden until accepted. Entries without a tracked behaviour get their own row, grouped by name. | Nothing logged is ever hidden. |
+| 27 | Delete vs pause | "Stop tracking" deletes the behaviour **and its entries** after a confirm that suggests Pause instead. Pause keeps everything. | Avoids orphaned entries showing up as unexplained rows. |
+| 28 | Duplicate names | Quick add with a "new behaviour" whose name matches an existing one (case-insensitive) reuses it. POST `/api/track/behaviours` with a duplicate name returns 409. | One row per behaviour. |
+| 29 | Idempotency | Re-sending a `clientMessageId` returns the original entry with **200** and `duplicate: true`. Reusing another parent's id returns **409**, without revealing that entry. | Safe retries, no cross-parent leak. |
+| 30 | Behaviour names | Quick add asks for the behaviour name in English (hint shown), because stored data is English and goes into the CDC export. `nameLocal` is kept for a later local label. | Spec: "Stored data is English." |
+| 31 | PDF fonts | The export uses PDFKit's built-in Helvetica (Latin only). Text in Telugu/Devanagari is replaced with "(written in another script - see the app)". Next step: embed Noto Sans Telugu / Devanagari. | No bundled font files yet; avoids broken glyphs. |
+| 32 | Export range | "Last 2/4 weeks" = the current week plus the previous 1/3 weeks. | Simple, predictable. |
+| 33 | Integration tests | API tests run against a separate PostgreSQL database (`DATABASE_URL_TEST`, name must contain "test"). It is migrated and seeded before each run; tests clean up their own rows. Skipped if the variable is unset. | Real SQL behaviour (unique keys, cascades, `mode: insensitive`) can't be faked faithfully. |
+| 34 | Seed spread | Seed entries are spread over the week with a fixed mixed order, varied per behaviour. | The earlier "every 3rd day" spread put everything on Mon/Thu. |
