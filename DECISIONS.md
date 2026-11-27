@@ -45,3 +45,19 @@ Choices made where the spec was open or ambiguous. Each uses the safest reading.
 | 32 | Export range | "Last 2/4 weeks" = the current week plus the previous 1/3 weeks. | Simple, predictable. |
 | 33 | Integration tests | API tests run against a separate PostgreSQL database (`DATABASE_URL_TEST`, name must contain "test"). It is migrated and seeded before each run; tests clean up their own rows. Skipped if the variable is unset. | Real SQL behaviour (unique keys, cascades, `mode: insensitive`) can't be faked faithfully. |
 | 34 | Seed spread | Seed entries are spread over the week with a fixed mixed order, varied per behaviour. | The earlier "every 3rd day" spread put everything on Mon/Thu. |
+
+## Phase 3
+
+| # | Topic | Decision | Why |
+|---|---|---|---|
+| 35 | Area → map point | Typed areas are matched against a small built-in list of ~17 Hyderabad localities with approximate coordinates (`lib/cdc/areas.ts`, incl. Telugu/Hindi spellings). If no match, the area is checked against verified centres' `area` field. If still unknown, **all** sessions are shown without distances, with a note. **TODO: review**; next step: a geocoding API. | No geocoding service in the demo; never guess a location. |
+| 36 | Default radius | 10 km by default; "Wider area" goes to the 25 km maximum (the MCP limit). | Keeps "near me" meaningful. |
+| 37 | Online sessions | Online sessions ignore the radius (no travel needed). Their distance isn't shown and they get no Directions button. | Distance doesn't matter for online. |
+| 38 | Date range | "Next 4 weeks" by default. This week = today to Sunday; next week = Mon–Sun; weekends = Sat/Sun in the next 4 weeks. A session shows only if it is valid **and** meets on at least one day in the range; "Next:" shows that first date. | "Valid in the date range" alone would list a Wednesday-only group under "weekends". |
+| 39 | Sort | Distance (unknown last), then the soonest date, then start time. | Spec. |
+| 40 | Location precedence | URL `lat/lng` → URL `area` → the parent's saved location → their saved area. The area box is prefilled from the profile. "Use my location" passes rounded coordinates in the URL and doesn't change the profile. | Least surprise; location is saved only from Settings. |
+| 41 | Saved sessions | Only sessions at verified centres can be saved; saving is idempotent. The "Saved sessions" view ignores filters and shows saved sessions that still meet in the next 4 weeks. | Nothing unverified reaches a parent. |
+| 42 | Unverified centres | Hidden from search, centre details and Save. Visible only in `/admin`, marked "(unverified)". | Spec: only verified centres. |
+| 43 | Admin editor | English only (internal tool). Admin role is checked in middleware **and** in each handler, re-read from the DB, so a forged token can't help. Tips containing diagnostic words are rejected with 422. | Defence in depth; Rule 1 also covers tips. |
+| 44 | Shared search | `lib/cdc/search.ts` (`searchSessions`, `nearestCentre`) and `sessionSearchSchema` are built for reuse by the Phase 4 MCP tools `search_cdc_sessions` and `nearest_cdc`. | One source of truth for directory data. |
+| 45 | "Today" | Always computed in Asia/Kolkata (`todayISO()`), including in the admin UI. | The admin table first used UTC and missed an expired session early in the Indian morning. |

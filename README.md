@@ -51,7 +51,7 @@ The full spec is in [`BUILD_PROMPT.md`](BUILD_PROMPT.md). Design choices are in 
 
 - [x] **Phase 1:** foundation, sign up / log in, onboarding, sidebar, Settings, delete account, i18n (EN/HI/Hinglish/TE)
 - [x] **Phase 2:** Track sheet (weekly grid, Quick add, day details, trends, positive firsts, "worth discussing" badges, PDF export)
-- [ ] Phase 3: CDC sessions
+- [x] **Phase 3:** CDC sessions (search by area or location, filters, Call / Directions / Save, demo badge, admin directory editor)
 - [ ] Phase 4: Chat with Manno
 - [ ] Phase 5 (optional): voice + polish
 
@@ -59,3 +59,5 @@ The full spec is in [`BUILD_PROMPT.md`](BUILD_PROMPT.md). Design choices are in 
 
 - Email verification and password reset (next step: Resend).
 - Rate-limit storage that works across multiple server instances.
+- A geocoding API for areas outside the built-in Hyderabad list.
+- Unicode fonts in the PDF export (Telugu / Devanagari).

@@ -2,9 +2,10 @@ import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { currentParent } from "@/lib/auth";
 import { translator } from "@/lib/i18n";
-import { Card, DemoBadge, PageHeader } from "@/components/ui";
+import { PageHeader } from "@/components/ui";
+import { AdminEditor } from "@/components/admin/AdminEditor";
 
-// Phase 1: role-guarded shell. The table editor for centres, sessions and tips arrives in Phase 3.
+// Directory editor for centres, sessions and approved tips. Admin role only (also enforced by middleware and the API).
 export default async function AdminPage() {
   const parent = await currentParent();
   if (!parent) redirect("/login");
@@ -16,10 +17,7 @@ export default async function AdminPage() {
         ← Sethu
       </Link>
       <PageHeader title={t("admin.title")} subtitle={t("admin.subtitle")} />
-      <Card>
-        <DemoBadge label={t("app.demoData")} />
-        <p className="mt-3 text-muted">{t("common.comingSoon")}</p>
-      </Card>
+      <AdminEditor />
     </main>
   );
 }

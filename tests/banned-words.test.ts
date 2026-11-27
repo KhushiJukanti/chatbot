@@ -3,22 +3,11 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
+import { BANNED_PATTERNS as BANNED } from "@/lib/safety/banned-words";
 
 const ROOT = join(import.meta.dirname, "..");
 const SCAN_DIRS = ["app", "components", "lib/i18n", "prisma/seed-data", "prisma/seed.ts"];
 
-// English words from the spec plus their common Hindi / Telugu equivalents. TODO: review.
-export const BANNED = [
-  /\babnormal/i,
-  /\bsymptom/i,
-  /\bdisorder/i,
-  /असामान्य/,
-  /लक्षण/,
-  /विकार/,
-  /అసాధారణ/,
-  /లక్షణ/,
-  /రుగ్మత/,
-];
 
 function files(path: string): string[] {
   const full = join(ROOT, path);
