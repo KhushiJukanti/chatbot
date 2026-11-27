@@ -1,0 +1,59 @@
+# Sethu (demo)
+
+Sethu is a web app for parents of young children. Parents can keep a behaviour track sheet, find CDC
+(Child Development Centre) sessions, and chat with **Manno**, an assistant that logs the day and gives
+gentle feedback. It never diagnoses.
+
+> **Demo only.** Tips, keyword lists and CDC centres are fake and marked `DEMO DATA` / `TODO: review`.
+
+Stack: Next.js 15 (App Router) · TypeScript strict · Tailwind 4 · PostgreSQL + Prisma · Zod · Luxon · Vitest.
+The full spec is in [`BUILD_PROMPT.md`](BUILD_PROMPT.md). Design choices are in [`DECISIONS.md`](DECISIONS.md).
+
+## Local setup
+
+1. Install PostgreSQL 16 or newer (pgAdmin is included on Windows). In pgAdmin, create a login role
+   `sethu_app` with a password, then create a database `sethu_demo` owned by that role.
+   Prisma's `migrate dev` also needs that role to be allowed to create databases (**CREATEDB**), for its shadow database.
+   SQL equivalent (run as `postgres`):
+   ```sql
+   CREATE ROLE sethu_app LOGIN PASSWORD 'choose-a-password' CREATEDB;
+   CREATE DATABASE sethu_demo OWNER sethu_app;
+   ```
+2. `cp .env.example .env` and fill it in. Set `DATABASE_URL` with your password and port.
+   For `AUTH_SECRET`, use 32+ random characters, e.g. from
+   `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"`.
+3. `pnpm install`
+4. `pnpm prisma migrate dev`. The tables then appear in pgAdmin under *sethu_demo › Schemas › public › Tables*.
+5. `pnpm prisma db seed`
+6. `pnpm dev`, then open http://localhost:3000. Sign up, or use a demo account.
+7. `pnpm test` runs the unit tests. E2E tests and Manno evals arrive in later phases.
+
+### Demo accounts (created by the seed)
+
+| Role | Email | Password |
+|---|---|---|
+| Parent (child "Aarav", 3 weeks of entries) | `demo@sethu.test` | `Demo@1234` |
+| Admin | `admin@sethu.test` | `Admin@1234` |
+
+## Scripts
+
+| Command | What it does |
+|---|---|
+| `pnpm dev` | Dev server on :3000 |
+| `pnpm test` | Vitest unit tests |
+| `pnpm typecheck` / `pnpm lint` | TypeScript and ESLint |
+| `pnpm prisma migrate dev` | Apply migrations |
+| `pnpm prisma db seed` | Reset and re-create demo data (only demo rows are touched) |
+
+## Build status
+
+- [x] **Phase 1:** foundation, sign up / log in, onboarding, sidebar, Settings, delete account, i18n (EN/HI/Hinglish/TE)
+- [ ] Phase 2: Track sheet
+- [ ] Phase 3: CDC sessions
+- [ ] Phase 4: Chat with Manno
+- [ ] Phase 5 (optional): voice + polish
+
+## Not in the demo yet (next steps)
+
+- Email verification and password reset (next step: Resend).
+- Rate-limit storage that works across multiple server instances.

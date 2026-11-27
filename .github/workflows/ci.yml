@@ -1,0 +1,35 @@
+name: CI
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: sethu_app
+          POSTGRES_PASSWORD: ci_only_password
+          POSTGRES_DB: sethu_demo
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U sethu_app" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://sethu_app:ci_only_password@localhost:5432/sethu_demo
+      AUTH_SECRET: ci-only-secret-not-used-anywhere-else-0123456789
+      TZ: Asia/Kolkata
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with: { version: 9 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm prisma migrate deploy
+      - run: pnpm prisma db seed
+      - run: pnpm test
+      # Phase 2+: Playwright e2e. Phase 4: promptfoo evals (fail on banned words, missed red flags, etc.).
