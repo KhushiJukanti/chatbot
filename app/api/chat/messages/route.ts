@@ -6,6 +6,7 @@ import { apiError, parseBody, unauthorized } from "@/lib/api";
 import { requestParent } from "@/lib/auth";
 import { ChildNotFound, handleChatMessage } from "@/lib/manno/pipeline";
 import { langSchema } from "@/lib/validation/auth";
+import { pageContextSchema } from "@/lib/validation/chat";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -15,6 +16,7 @@ const bodySchema = z.object({
   childId: z.string().uuid(),
   text: z.string().trim().min(1).max(1000),
   lang: langSchema,
+  pageContext: pageContextSchema.optional(),
 });
 
 const sse = (event: string, data: unknown) => `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
@@ -38,6 +40,7 @@ export async function POST(req: NextRequest) {
           text: body.text,
           headerLang: body.lang,
           clientMessageId: body.clientMessageId,
+          pageContext: body.pageContext ?? null,
         });
         // Stream the checked reply in small pieces.
         const pieces = result.reply.text.match(/\S+\s*/g) ?? [];

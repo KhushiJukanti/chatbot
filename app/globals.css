@@ -31,3 +31,18 @@ body {
   outline: 3px solid color-mix(in srgb, var(--color-teal) 55%, transparent);
   outline-offset: 2px;
 }
+
+@keyframes manno-slide-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [role="dialog"] {
+    animation: none !important;
+  }
+}

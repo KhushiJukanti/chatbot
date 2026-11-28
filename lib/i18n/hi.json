@@ -241,5 +241,20 @@
   "chat.trackIt": "ट्रैक करें",
   "chat.notNow": "अभी नहीं",
   "chat.tracked": "ट्रैक शीट में जोड़ दिया",
-  "chat.answered": "जवाब दिया"
+  "chat.answered": "जवाब दिया",
+  "panel.open": "Manno से बात करें",
+  "panel.close": "चैट बंद करें",
+  "panel.full": "पूरी चैट खोलें",
+  "panel.suggestions": "सुझाव",
+  "panel.context.track": "{child} की ट्रैक शीट देख रहे हैं · {range}",
+  "panel.context.sessions": "{area} के पास CDC सेशन ढूंढने में मदद",
+  "panel.context.sessionsNoArea": "CDC सेशन ढूंढने में मदद",
+  "panel.yourLocation": "आपकी लोकेशन",
+  "panel.chip.tantrums": "इस हफ़्ते टैंट्रम कैसे रहे?",
+  "panel.chip.whyMarked": "{name} पर निशान क्यों है?",
+  "panel.chip.showWeek": "इस हफ़्ते की ट्रैक शीट दिखाएं",
+  "panel.chip.addToday": "आज जो हुआ वह जोड़ें",
+  "panel.chip.speechLang": "मेरी भाषा में स्पीच थेरेपी?",
+  "panel.chip.freeWeekend": "इस वीकेंड कुछ मुफ़्त है?",
+  "panel.chip.closest": "सबसे पास कौन सा है?"
 }

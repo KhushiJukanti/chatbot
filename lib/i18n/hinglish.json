@@ -241,5 +241,20 @@
   "chat.trackIt": "Track karein",
   "chat.notNow": "Abhi nahi",
   "chat.tracked": "Track sheet mein jod diya",
-  "chat.answered": "Jawab diya"
+  "chat.answered": "Jawab diya",
+  "panel.open": "Manno se baat karein",
+  "panel.close": "Chat band karein",
+  "panel.full": "Poori chat kholein",
+  "panel.suggestions": "Suggestions",
+  "panel.context.track": "{child} ki track sheet dekh rahe hain · {range}",
+  "panel.context.sessions": "{area} ke paas CDC sessions dhoondhne mein madad",
+  "panel.context.sessionsNoArea": "CDC sessions dhoondhne mein madad",
+  "panel.yourLocation": "aapki location",
+  "panel.chip.tantrums": "Is hafte tantrums kaise rahe?",
+  "panel.chip.whyMarked": "{name} marked kyun hai?",
+  "panel.chip.showWeek": "Is hafte ki track sheet dikhayein",
+  "panel.chip.addToday": "Aaj jo hua woh add karein",
+  "panel.chip.speechLang": "Meri bhasha mein speech therapy?",
+  "panel.chip.freeWeekend": "Is weekend kuch free hai?",
+  "panel.chip.closest": "Sabse paas kaunsa hai?"
 }

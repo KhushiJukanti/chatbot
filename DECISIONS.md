@@ -85,3 +85,16 @@ Choices made where the spec was open or ambiguous. Each uses the safest reading.
 | 62 | Reply language | Script decides Telugu/Hindi; Roman text is Hinglish if it uses common Hindi words; otherwise the header language. The header switcher saves the parent's preferred language. | Rule 9. |
 | 63 | Saved state in history | Save / Undo / clarify answers update the original card inside stored messages, so reloading the chat shows the right state. Undo is allowed for 10 s (+5 s network grace). | Spec: Undo for 10 s. |
 | 64 | Audit | Every MCP tool call writes `AuditLog` with ids and enums kept and free text replaced by "[text]". | Privacy. |
+
+## Floating Manno panel
+
+| # | Topic | Decision | Why |
+|---|---|---|---|
+| 65 | Where it lives | `MannoLauncher` is mounted once in the `(app)` layout and renders only on `/track` and `/sessions`, so the conversation and open state survive moving between them. Other pages (and `/login`, onboarding, admin) never render it. | One chat state for both pages. |
+| 66 | Shared chat code | `ChatView`'s logic moved into `useChat` + `MessageList` / `Composer` (`components/chat/`), used by `/chat` and the panel. Behaviour on `/chat` is unchanged. | The spec asks to reuse the same conversation, streaming and cards. |
+| 67 | pageContext | Optional, Zod-validated (`lib/validation/chat.ts`, strict, no future weeks, enum filters). It only supplies defaults: the visible week for track-sheet answers and feedback, and the visible filters/area for session searches. The red-flag screen, refusals, "is this X?", MCP tools and ownership checks run exactly as before. | Rules must not depend on what the page says. |
+| 68 | Chip answers | "How were tantrums this week?" and "Why is X marked?" are answered from fixed templates using the sheet data, including the actual badge rules. "Anything free" keeps only sessions whose directory fee text says free; "closest" names the nearest result. "Add something that happened today" asks the parent to describe it. | Deterministic, no invented data. |
+| 69 | Live update | After Save / Undo / Track it in the panel, `router.refresh()` re-renders the page behind it (the visible week's grid) without a reload. | Spec: live update. |
+| 70 | Chips language | Chips and the context line are translated like the rest of the UI (the English text matches the spec). | Consistency with the 4 UI languages. |
+| 71 | Rate limits | The LLM provider retries short per-minute limits but gives up after ~25 s in total (or when the API asks for a wait over 20 s), so an exhausted daily quota gives a quick "couldn't follow" reply instead of a long spinner. | Found while testing: the free Groq tier's 200k tokens/day ran out. |
+| 72 | E2E | Playwright (`pnpm e2e`) runs against the production build on :3000 with the locally installed Chrome (`channel: chrome`, no browser download). Each test signs up and deletes its own parent. Tests 2–3 use the real LLM. | Isolated, repeatable, no demo-data changes. |

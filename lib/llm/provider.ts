@@ -23,6 +23,8 @@ export class LlmError extends Error {
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+export const MAX_SINGLE_WAIT_S = 20;
+export const MAX_TOTAL_WAIT_S = 25;
 
 /** Groq's OpenAI-compatible chat completions API in JSON mode. */
 export class GroqProvider implements LlmProvider {
@@ -33,7 +35,9 @@ export class GroqProvider implements LlmProvider {
   ) {}
 
   private async call(task: string, system: string, user: string, temperature: number, maxTokens: number): Promise<string> {
-    // Free-tier keys have small per-minute token budgets: wait as long as the API asks (up to ~2 min total).
+    // Free-tier keys have small per-minute token budgets, so short waits are retried. A long wait (e.g. the
+    // daily quota is used up) fails fast instead, so the parent gets a reply instead of a spinner.
+    let waited = 0;
     for (let attempt = 0; attempt < 7; attempt++) {
       const res = await fetch(`${this.baseUrl}/chat/completions`, {
         method: "POST",
@@ -52,8 +56,10 @@ export class GroqProvider implements LlmProvider {
         signal: AbortSignal.timeout(30_000),
       });
       if (res.status === 429 || res.status >= 500) {
-        const retryAfter = Number(res.headers.get("retry-after")) || 2 ** attempt;
-        await sleep(Math.min(Math.max(retryAfter, 1), 30) * 1000);
+        const retryAfter = Math.max(Number(res.headers.get("retry-after")) || 2 ** attempt, 1);
+        if (retryAfter > MAX_SINGLE_WAIT_S || waited + retryAfter > MAX_TOTAL_WAIT_S) break;
+        waited += retryAfter;
+        await sleep(retryAfter * 1000);
         continue;
       }
       if (!res.ok) throw new LlmError(`LLM HTTP ${res.status}`, task);

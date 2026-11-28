@@ -3,6 +3,7 @@ import type { LlmProvider } from "@/lib/llm/provider";
 import type { SethuTools } from "@/lib/mcp/server";
 import type { Lang } from "@/lib/validation/auth";
 import type { Card, DraftPayload, Slots } from "./schemas";
+import type { ParsedPageContext } from "@/lib/validation/chat";
 
 export interface ConversationState {
   /** A sessions search waiting for the parent's area. */
@@ -22,6 +23,8 @@ export interface Turn {
   parent: { id: string; area: string | null; lat: number | null; lng: number | null };
   child: { id: string; firstName: string; nickname: string | null };
   state: ConversationState;
+  /** What the parent is viewing in the floating panel; defaults only, never a way around the rules. */
+  pageContext?: ParsedPageContext | null;
 }
 
 export interface Deps {

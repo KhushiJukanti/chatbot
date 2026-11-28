@@ -43,7 +43,11 @@ interface SheetOut {
 export async function handleBehaviour(turn: Turn, deps: Deps): Promise<Part> {
   const lang: Lang = turn.lang;
   const [sheet, logs, ...tipLists] = await Promise.all([
-    deps.tools.call<SheetOut>("get_track_sheet", { childId: turn.child.id, weeks: 2 }),
+    deps.tools.call<SheetOut>("get_track_sheet", {
+      childId: turn.child.id,
+      weeks: 2,
+      ...(turn.pageContext?.page === "track" ? { weekStart: turn.pageContext.weekStart } : {}),
+    }),
     deps.tools.call<{ date: string; caption: string }[]>("get_recent_logs", { childId: turn.child.id, days: 14 }),
     ...topicsFor(turn.text).map((topic) =>
       deps.tools.call<{ text: string; isDemo: boolean }[]>("get_approved_tips", { topic, lang, limit: 5 }),

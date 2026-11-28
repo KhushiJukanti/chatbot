@@ -24,6 +24,10 @@ const WHEN_WORDS: [NonNullable<Slots["when"]>, RegExp][] = [
   ["weekends", /weekend|saturday|sunday|shanivar|ravivar|वीकेंड|శనివారం|ఆదివారం|వారాంతం/i],
 ];
 
+const MY_LANGUAGE = /\bmy language\b|\bmeri bhasha\b|मेरी भाषा|నా భాష/i;
+const FREE = /\bfree\b|\bmuft\b|मुफ़्त|मुफ्त|ఉచిత/i;
+const CLOSEST = /\bclosest\b|\bnearest\b|sabse paas|सबसे पास|దగ్గరగా|అత్యంత దగ్గర/i;
+
 export function deterministicSlots(text: string): Partial<Slots> {
   const place = resolveArea(text);
   return {
@@ -57,14 +61,28 @@ export async function handleSessions(turn: Turn, deps: Deps): Promise<Part> {
     if (!(err instanceof LlmError)) throw err;
   }
   const pending = turn.state.pendingSessions ?? {};
-  const pick = <K extends keyof Slots>(k: K) => det[k] || llmSlots[k] || pending[k] || null;
+  // On the sessions page, the visible search's filters are defaults; anything the parent says wins.
+  const page: Partial<Slots> =
+    turn.pageContext?.page === "sessions"
+      ? {
+          area: turn.pageContext.filters.area ?? null,
+          type: turn.pageContext.filters.type ?? null,
+          language: turn.pageContext.filters.language ?? null,
+          when: turn.pageContext.filters.when && turn.pageContext.filters.when !== "any" ? turn.pageContext.filters.when : null,
+          mode: turn.pageContext.filters.mode ?? null,
+        }
+      : {};
+  const myLanguage = MY_LANGUAGE.test(turn.text) ? ({ en: "en", hi: "hi", hinglish: "hi", te: "te" } as const)[turn.lang] : null;
+  const pick = <K extends keyof Slots>(k: K) => det[k] || llmSlots[k] || pending[k] || page[k] || null;
   const slots = {
-    area: det.area || (llmSlots.area && resolveArea(llmSlots.area)?.name) || llmSlots.area || pending.area || null,
+    area: det.area || (llmSlots.area && resolveArea(llmSlots.area)?.name) || llmSlots.area || pending.area || page.area || null,
     type: pick("type"),
     when: pick("when"),
-    language: pick("language"),
+    language: myLanguage || pick("language"),
     mode: pick("mode"),
   };
+  const freeOnly = FREE.test(turn.text);
+  const closest = CLOSEST.test(turn.text);
 
   // Where to search: a named area, else the parent's saved location, else their saved area, else ask.
   const where: Record<string, unknown> = slots.area
@@ -108,14 +126,20 @@ export async function handleSessions(turn: Turn, deps: Deps): Promise<Part> {
     return `/sessions${p.size ? `?${p}` : ""}`;
   };
 
+  // "Anything free?" keeps only sessions whose directory fee text says free; nothing is assumed.
+  const results = freeOnly ? out.results.filter((r) => r.feeText && /\bfree\b/i.test(r.feeText)) : out.results;
   const place = out.origin?.source === "area" ? out.origin.label : null;
-  const n = out.results.length;
-  const text = n
-    ? tpl("sessionsFound", turn.lang, { n, near: place ? tpl("nearPlace", turn.lang, { place }) : "" })
-    : tpl("sessionsNone", turn.lang);
+  const n = results.length;
+  const nearest = results.find((r) => r.mode === "in_person" && r.distanceKm !== null);
+  const text =
+    closest && nearest
+      ? tpl("sessionsClosest", turn.lang, { title: nearest.title, centre: nearest.centreName, km: nearest.distanceKm! })
+      : n
+        ? tpl("sessionsFound", turn.lang, { n, near: place ? tpl("nearPlace", turn.lang, { place }) : "" })
+        : tpl("sessionsNone", turn.lang);
   const card: Card = {
     type: "sessions",
-    results: out.results.slice(0, 3),
+    results: (closest && nearest ? [nearest, ...results.filter((r) => r !== nearest)] : results).slice(0, 3),
     total: n,
     seeAllHref: qs({}),
     note: tpl("confirmNote", turn.lang),

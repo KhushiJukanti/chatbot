@@ -161,6 +161,53 @@ export const TEMPLATES = {
   rowNote: { en: "Note", hi: "नोट", hinglish: "Note", te: "నోట్" },
   mealsCount: { en: "{n} meals", hi: "{n} बार खाना", hinglish: "{n} meals", te: "{n} భోజనాలు" },
   times: { en: "×{n}", hi: "×{n}", hinglish: "×{n}", te: "×{n}" },
+  // ---- Floating panel (page context) ----
+  askWhatHappened: {
+    en: "Of course. Tell me what happened today — for example: “2 tantrums in the evening after TV was switched off”.",
+    hi: "ज़रूर। आज क्या हुआ, बताइए — जैसे: “शाम को टीवी बंद करने पर 2 बार टैंट्रम”।",
+    hinglish: "Zaroor. Aaj kya hua, batayein — jaise: “Shaam ko TV band kiya tab 2 baar tantrum”.",
+    te: "తప్పకుండా. ఈ రోజు ఏం జరిగిందో చెప్పండి — ఉదాహరణకు: “సాయంత్రం టీవీ ఆపినప్పుడు 2 సార్లు కోపం వచ్చింది”.",
+  },
+  trackWeekPast: {
+    en: "In the week of {date}, {top} came up {n} times.",
+    hi: "{date} वाले हफ़्ते में {top} {n} बार दिखा।",
+    hinglish: "{date} wale hafte mein {top} {n} baar dikha.",
+    te: "{date} వారంలో {top} {n} సార్లు కనిపించింది.",
+  },
+  trackBehaviourWeek: {
+    en: "{name} came up {n} times in the week of {date}. {trend}",
+    hi: "{date} वाले हफ़्ते में {name} {n} बार दिखा। {trend}",
+    hinglish: "{date} wale hafte mein {name} {n} baar dikha. {trend}",
+    te: "{date} వారంలో {name} {n} సార్లు కనిపించింది. {trend}",
+  },
+  trendFewer: { en: "That's fewer than the week before.", hi: "यह पिछले हफ़्ते से कम है।", hinglish: "Yeh pichhle hafte se kam hai.", te: "ఇది ముందు వారం కంటే తక్కువ." },
+  trendSame: { en: "That's about the same as the week before.", hi: "यह पिछले हफ़्ते जितना ही है।", hinglish: "Yeh pichhle hafte jitna hi hai.", te: "ఇది ముందు వారంతో దాదాపు సమానం." },
+  trendMore: { en: "That's more than the week before.", hi: "यह पिछले हफ़्ते से ज़्यादा है।", hinglish: "Yeh pichhle hafte se zyada hai.", te: "ఇది ముందు వారం కంటే ఎక్కువ." },
+  trendNew: { en: "It didn't come up the week before.", hi: "पिछले हफ़्ते यह नहीं दिखा था।", hinglish: "Pichhle hafte yeh nahi dikha tha.", te: "ముందు వారం ఇది కనిపించలేదు." },
+  whyMarked: {
+    en: "{name} is marked “worth discussing” because {reasons}. It isn't a judgement — it's a note that talking to a CDC could help, and your track sheet can help at a visit.",
+    hi: "{name} पर “बात करने लायक” का निशान है क्योंकि {reasons}। यह कोई फ़ैसला नहीं है — बस एक नोट है कि CDC से बात करना मददगार हो सकता है, और आपकी ट्रैक शीट मुलाक़ात में काम आएगी।",
+    hinglish: "{name} par “baat karne layak” ka nishaan hai kyunki {reasons}. Yeh koi faisla nahi hai — bas ek note hai ki CDC se baat karna madadgaar ho sakta hai, aur aapki track sheet visit mein kaam aayegi.",
+    te: "{name} “మాట్లాడదగినది” అని గుర్తించబడింది, ఎందుకంటే {reasons}. ఇది తీర్పు కాదు — CDC తో మాట్లాడటం సహాయపడవచ్చని ఒక నోట్ మాత్రమే, మీ ట్రాక్ షీట్ సందర్శనలో ఉపయోగపడుతుంది.",
+  },
+  whyNotMarked: {
+    en: "Nothing on {child}'s track sheet is marked “worth discussing” for this week.",
+    hi: "इस हफ़्ते {child} की ट्रैक शीट पर कुछ भी “बात करने लायक” नहीं है।",
+    hinglish: "Is hafte {child} ki track sheet par kuch bhi “baat karne layak” nahi hai.",
+    te: "ఈ వారం {child} ట్రాక్ షీట్‌లో ఏదీ “మాట్లాడదగినది” అని గుర్తించబడలేదు.",
+  },
+  reason1: { en: "an entry in the last 4 weeks was about safety", hi: "पिछले 4 हफ़्तों में एक एंट्री सुरक्षा से जुड़ी थी", hinglish: "pichhle 4 hafton mein ek entry safety se judi thi", te: "గత 4 వారాల్లో ఒక ఎంట్రీ భద్రతకు సంబంధించినది" },
+  reason2: { en: "an entry said something your child could do before has stopped lately", hi: "एक एंट्री में लिखा था कि बच्चा जो पहले कर पाता था, वह अभी नहीं कर रहा", hinglish: "ek entry mein likha tha ki bachcha jo pehle kar pata tha, woh abhi nahi kar raha", te: "పిల్లలు ఇంతకు ముందు చేయగలిగినది ఈ మధ్య చేయడం లేదని ఒక ఎంట్రీ చెబుతోంది" },
+  reason3: { en: "it went up by half or more two weeks in a row", hi: "यह लगातार दो हफ़्ते आधा या उससे ज़्यादा बढ़ा", hinglish: "yeh lagataar do hafte aadha ya usse zyada badha", te: "ఇది వరుసగా రెండు వారాలు సగం లేదా అంతకంటే ఎక్కువ పెరిగింది" },
+  reason4: { en: "it is new and came up on 4 or more days this week", hi: "यह नया है और इस हफ़्ते 4 या ज़्यादा दिन दिखा", hinglish: "yeh naya hai aur is hafte 4 ya zyada din dikha", te: "ఇది కొత్తది, ఈ వారం 4 లేదా అంతకంటే ఎక్కువ రోజులు కనిపించింది" },
+  reason5: { en: "it was strong on 3 or more days this week", hi: "इस हफ़्ते 3 या ज़्यादा दिन यह तेज़ था", hinglish: "is hafte 3 ya zyada din yeh strong tha", te: "ఈ వారం 3 లేదా అంతకంటే ఎక్కువ రోజులు ఇది బలంగా ఉంది" },
+  and: { en: " and ", hi: " और ", hinglish: " aur ", te: " మరియు " },
+  sessionsClosest: {
+    en: "The closest is {title} at {centre}, {km} km away. Timings can change, so please call to confirm.",
+    hi: "सबसे पास {centre} में {title} है, {km} किमी दूर। समय बदल सकता है, इसलिए कृपया कॉल करके पक्का कर लें।",
+    hinglish: "Sabse paas {centre} mein {title} hai, {km} km door. Timing badal sakti hai, isliye please call karke confirm kar lein.",
+    te: "అత్యంత దగ్గరగా {centre} లో {title} ఉంది, {km} కి.మీ. దూరంలో. సమయాలు మారవచ్చు, కాబట్టి దయచేసి కాల్ చేసి నిర్ధారించుకోండి.",
+  },
 } satisfies Record<string, T>;
 
 export type TemplateKey = keyof typeof TEMPLATES;

@@ -241,5 +241,20 @@
   "chat.trackIt": "ట్రాక్ చేయండి",
   "chat.notNow": "ఇప్పుడు వద్దు",
   "chat.tracked": "ట్రాక్ షీట్‌కి జోడించాం",
-  "chat.answered": "జవాబిచ్చారు"
+  "chat.answered": "జవాబిచ్చారు",
+  "panel.open": "Manno తో మాట్లాడండి",
+  "panel.close": "చాట్ మూసివేయండి",
+  "panel.full": "పూర్తి చాట్ తెరవండి",
+  "panel.suggestions": "సూచనలు",
+  "panel.context.track": "{child} ట్రాక్ షీట్ చూస్తున్నారు · {range}",
+  "panel.context.sessions": "{area} దగ్గర CDC సెషన్లు కనుగొనడంలో సహాయం",
+  "panel.context.sessionsNoArea": "CDC సెషన్లు కనుగొనడంలో సహాయం",
+  "panel.yourLocation": "మీ లొకేషన్",
+  "panel.chip.tantrums": "ఈ వారం కోపం ఎలా ఉంది?",
+  "panel.chip.whyMarked": "{name} ఎందుకు గుర్తించబడింది?",
+  "panel.chip.showWeek": "ఈ వారం ట్రాక్ షీట్ చూపించండి",
+  "panel.chip.addToday": "ఈ రోజు జరిగినది జోడించండి",
+  "panel.chip.speechLang": "నా భాషలో స్పీచ్ థెరపీ?",
+  "panel.chip.freeWeekend": "ఈ వారాంతం ఉచితంగా ఏదైనా ఉందా?",
+  "panel.chip.closest": "ఏది దగ్గరగా ఉంది?"
 }

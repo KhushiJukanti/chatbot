@@ -10,6 +10,7 @@ import { detectLang } from "./lang";
 import { runManno } from "./machine";
 import type { Card, DraftPayload, MannoReply } from "./schemas";
 import type { ConversationState, Turn } from "./types";
+import type { ParsedPageContext } from "@/lib/validation/chat";
 
 export const DRAFT_TTL_HOURS = 24;
 
@@ -35,6 +36,7 @@ export async function handleChatMessage(input: {
   clientMessageId: string;
   llm?: LlmProvider;
   now?: DateTime;
+  pageContext?: ParsedPageContext | null;
 }): Promise<ChatResult> {
   const parent = await prisma.parent.findUniqueOrThrow({
     where: { id: input.parentId },
@@ -86,6 +88,7 @@ export async function handleChatMessage(input: {
     parent,
     child,
     state,
+    pageContext: input.pageContext ?? null,
   };
   const tools = await connectSethuTools({ parentId: parent.id });
   try {

@@ -46,6 +46,12 @@ const BEHAVIOUR_QUESTION = [
   /ఏం చేయాలి|ఏమి చేయాలి|ఎలా ఆపాలి|क्या करूं|क्या करूँ|क्या करें|कैसे रोकें/,
 ];
 
+// Floating-panel questions about the visible week or a marked behaviour.
+const WEEK_QUESTION = [/\bhow (was|were|is|are|did)\b.{0,40}\bweek\b/i, /\bkaise rah(e|a|i)\b|\bhafte\b.{0,30}\bkaise\b/i, /వారం.{0,30}ఎలా|ఎలా.{0,30}వారం/, /हफ़्ते.{0,30}कैसे/];
+export const WHY_MARKED = [/\bwhy\b.{0,60}\b(marked|flagged|badge|worth discussing)\b/i, /marked kyun|nishaan kyun|निशान क्यों|ఎందుకు గుర్తించ/i];
+export const ADD_TODAY = [/^\s*add something that happened/i, /aaj jo hua woh add/i, /आज जो हुआ वह जोड़/, /ఈ రోజు జరిగినది జోడించ/];
+const SESSIONS_PAGE_WORDS = /closest|nearest|cheapest|\bfree\b|weekend|language|bhasha|sabse paas|muft|ఉచిత|దగ్గర|భాష|भाषा|पास|मुफ़्त/i;
+
 const any = (res: RegExp[], text: string) => res.some((re) => re.test(text));
 
 export function routeHints(text: string) {
@@ -65,6 +71,8 @@ export async function route(turn: Turn, deps: Deps): Promise<Route[]> {
   const h = routeHints(text);
   if (h.refuse) return ["REFUSE"];
   if (h.diagnosis) return ["DIAGNOSIS"];
+  if (any(ADD_TODAY, text)) return ["OTHER"];
+  if (any(WHY_MARKED, text) || (turn.pageContext?.page === "track" && any(WEEK_QUESTION, text) && !/\d/.test(text))) return ["TRACKSHEET"];
 
   // Answer to "which area?" from the previous turn.
   if (turn.state.pendingSessions && (resolveArea(text) || text.trim().split(/\s+/).length <= 4) && !h.tracksheet) {
@@ -90,6 +98,8 @@ export async function route(turn: Turn, deps: Deps): Promise<Route[]> {
   if (h.sessions) set.add("SESSIONS");
   if (h.tracksheet) set.add("TRACKSHEET");
   if (h.behaviourQuestion) set.add("BEHAVIOUR");
+  // On the sessions page, "which one is closest?" / "anything free?" are about the visible search.
+  if (turn.pageContext?.page === "sessions" && SESSIONS_PAGE_WORDS.test(text) && !set.has("ACTIVITY")) set.add("SESSIONS");
 
   // An advice question with nothing specific to log (no number, no day) is not an ACTIVITY.
   const specific = /\d/.test(text) || resolveDay(text, turn.now).kind !== "none";

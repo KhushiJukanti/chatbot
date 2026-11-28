@@ -99,6 +99,7 @@ export const getTrackSheet = defineTool({
       })),
       weeklyTotals: sheet.summaries.map((s) => ({ weekStart: s.weekStart, totals: s.totals.map((t) => ({ name: t.name, total: t.total })) })),
       badges: sheet.badges.map((b) => b.name),
+      badgeDetails: sheet.badges.map((b) => ({ name: b.name, rules: b.rules })),
       firsts: sheet.firsts.map((f) => ({ behaviour: f.behaviour, date: f.date })),
       untrackedRecent: [...byName.values()].map((v) => ({ name: v.name, area: v.area, days: v.days.size })),
     };

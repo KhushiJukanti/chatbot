@@ -46,6 +46,7 @@ The full spec is in [`BUILD_PROMPT.md`](BUILD_PROMPT.md). Design choices are in 
 | `pnpm dev` | Dev server on :3000 |
 | `pnpm test` | Vitest unit + integration tests (offline; the chat uses a scripted fake LLM) |
 | `pnpm eval` | Manno evals with the real LLM |
+| `pnpm e2e` | Playwright tests (run `pnpm build` first; uses your installed Chrome) |
 | `pnpm typecheck` / `pnpm lint` | TypeScript and ESLint |
 | `pnpm prisma migrate dev` | Apply migrations |
 | `pnpm prisma db seed` | Reset and re-create demo data (only demo rows are touched) |
@@ -64,3 +65,4 @@ The full spec is in [`BUILD_PROMPT.md`](BUILD_PROMPT.md). Design choices are in 
 - Rate-limit storage that works across multiple server instances.
 - A geocoding API for areas outside the built-in Hyderabad list.
 - Unicode fonts in the PDF export (Telugu / Devanagari).
+- The free Groq tier allows 200k tokens/day for `openai/gpt-oss-120b`; a full eval run uses a large share of it.

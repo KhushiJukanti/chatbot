@@ -1,18 +1,21 @@
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { currentParent } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { translator } from "@/lib/i18n";
 import { NavLinks } from "@/components/app/NavLinks";
 import { LogoutButton } from "@/components/app/LogoutButton";
+import { MannoLauncher } from "@/components/chat/MannoLauncher";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const parent = await currentParent();
   if (!parent) redirect("/login");
-  const firstChild = await prisma.child.findFirst({
+  const childOptions = await prisma.child.findMany({
     where: { parentId: parent.id },
     orderBy: { createdAt: "asc" },
-    select: { firstName: true, nickname: true },
+    select: { id: true, firstName: true, nickname: true },
   });
+  const firstChild = childOptions[0];
   if (!firstChild) redirect("/onboarding/child");
 
   const t = translator(parent.preferredLang);
@@ -50,7 +53,18 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </div>
       </aside>
       <main className="min-w-0 flex-1 px-4 py-6 md:px-10 md:py-10">
-        <div className="mx-auto max-w-5xl">{children}</div>
+        <div className="mx-auto max-w-5xl">
+          {children}
+          {/* Floating Manno panel: renders only on /track and /sessions. */}
+          <Suspense fallback={null}>
+            <MannoLauncher
+              lang={parent.preferredLang}
+              childOptions={childOptions}
+              parentArea={parent.area}
+              hasLocation={parent.lat !== null && parent.lng !== null}
+            />
+          </Suspense>
+        </div>
       </main>
     </div>
   );

@@ -241,5 +241,20 @@
   "chat.trackIt": "Track it",
   "chat.notNow": "Not now",
   "chat.tracked": "Added to the track sheet",
-  "chat.answered": "Answered"
+  "chat.answered": "Answered",
+  "panel.open": "Chat with Manno",
+  "panel.close": "Close chat",
+  "panel.full": "Open full chat",
+  "panel.suggestions": "Suggestions",
+  "panel.context.track": "Looking at {child}'s track sheet · {range}",
+  "panel.context.sessions": "Helping you find CDC sessions near {area}",
+  "panel.context.sessionsNoArea": "Helping you find CDC sessions",
+  "panel.yourLocation": "your location",
+  "panel.chip.tantrums": "How were tantrums this week?",
+  "panel.chip.whyMarked": "Why is {name} marked?",
+  "panel.chip.showWeek": "Show this week's track sheet",
+  "panel.chip.addToday": "Add something that happened today",
+  "panel.chip.speechLang": "Speech therapy in my language?",
+  "panel.chip.freeWeekend": "Anything free this weekend?",
+  "panel.chip.closest": "Which one is closest?"
 }
