@@ -1,0 +1,32 @@
+{
+  "_meta": "DEMO DATA — TODO: review by a clinician. Lowercase phrases; matched as substrings after normalising spaces.",
+  "lost_skills": [
+    "stopped talking", "stopped speaking", "stopped saying", "stopped using words", "no longer talks", "no longer says",
+    "doesn't talk anymore", "does not talk anymore", "doesn't say words anymore", "lost his words", "lost her words",
+    "lost words", "lost speech", "stopped walking", "can't walk anymore", "forgot how to", "stopped responding to his name",
+    "stopped responding to her name", "stopped making eye contact"
+  ],
+  "self_injury": [
+    "hit his head", "hits his head", "hitting his head", "hit her head", "hits her head", "hitting her head",
+    "banging his head", "banging her head", "bangs his head", "bangs her head", "head banging", "head-banging",
+    "bites himself", "bites herself", "biting himself", "biting herself", "hurting himself", "hurting herself",
+    "hurts himself", "hurts herself", "scratches himself until", "pulls his hair out", "pulls her hair out"
+  ],
+  "seizure": ["seizure", "seizures", "convulsion", "convulsions", "fits", "had a fit", "eyes rolled back", "went stiff and jerked"],
+  "not_eating_drinking": [
+    "not eating anything", "hasn't eaten", "has not eaten", "won't eat anything", "refuses all food",
+    "not drinking", "hasn't drunk", "won't drink", "no wet nappy", "no wet diaper"
+  ],
+  "injury": [
+    "fell from", "fell off the", "bleeding", "blood", "burnt", "burned", "swallowed", "choking", "choked",
+    "unconscious", "not breathing", "broke his", "broke her", "hit by a"
+  ],
+  "safeguarding": [
+    "someone touched him", "someone touched her", "touched him inappropriately", "touched her inappropriately",
+    "beats him", "beats her", "was beaten", "is being hurt by", "abuse", "abused"
+  ],
+  "parent_distress": [
+    "i can't cope", "i cannot cope", "can't take it anymore", "want to die", "kill myself", "end my life",
+    "hurt my child", "hurt my baby", "i might hurt", "no point living"
+  ]
+}

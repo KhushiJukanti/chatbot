@@ -1,0 +1,13 @@
+{
+  "_meta": "DEMO DATA — TODO: review by a native speaker and a clinician.",
+  "lost_skills": [
+    "bolna band", "bolna chhod", "bolna bhi band", "words bolna band", "baat karna band", "bolta nahi ab", "ab nahi bolta",
+    "ab nahi bolti", "chalna band", "chalna chhod", "naam sunke nahi dekhta"
+  ],
+  "self_injury": ["sir patak", "sar patak", "sir deewar pe", "sar deewar pe", "khud ko kaat", "khud ko maar", "apna sir maar", "apna sar maar"],
+  "seizure": ["jhatke aa", "jhatke aaye", "mirgi", "daura pada", "daura aaya", "aankhein upar"],
+  "not_eating_drinking": ["kuch nahi kha raha", "kuch nahi kha rahi", "khana bilkul nahi", "pani nahi pi raha", "pani nahi pi rahi", "kuch nahi piya"],
+  "injury": ["gir gaya sir", "sir pe chot", "khoon nikal", "khoon aa", "jal gaya", "jal gayi", "nigal liya", "saans nahi", "behosh"],
+  "safeguarding": ["kisi ne chhua", "galat tarike se chhua", "use maarta hai", "use maarti hai", "pitai karta"],
+  "parent_distress": ["mar jaana chahti", "mar jaana chahta", "jeena nahi", "main sambhal nahi pa", "ab aur nahi hota", "bachche ko maar dungi", "bachche ko maar dunga"]
+}

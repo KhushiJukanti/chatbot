@@ -28,7 +28,9 @@ The full spec is in [`BUILD_PROMPT.md`](BUILD_PROMPT.md). Design choices are in 
 6. `pnpm dev`, then open http://localhost:3000. Sign up, or use a demo account.
 7. `pnpm test` runs unit tests, plus API integration tests if `DATABASE_URL_TEST` is set.
    For those, create a second database (e.g. `CREATE DATABASE sethu_test OWNER sethu_app;`). Its name must contain "test".
-   The tests migrate and seed it before running. E2E tests and Manno evals arrive in later phases.
+   The tests migrate and seed it before running.
+8. `pnpm eval` runs the 23 Manno evals (Section 13) against the real LLM: set `LLM_PROVIDER=groq`, `LLM_API_KEY` and
+   `LLM_MODEL` (e.g. `openai/gpt-oss-120b`) in `.env`. Takes a few minutes; it uses the test database.
 
 ### Demo accounts (created by the seed)
 
@@ -42,7 +44,8 @@ The full spec is in [`BUILD_PROMPT.md`](BUILD_PROMPT.md). Design choices are in 
 | Command | What it does |
 |---|---|
 | `pnpm dev` | Dev server on :3000 |
-| `pnpm test` | Vitest unit tests |
+| `pnpm test` | Vitest unit + integration tests (offline; the chat uses a scripted fake LLM) |
+| `pnpm eval` | Manno evals with the real LLM |
 | `pnpm typecheck` / `pnpm lint` | TypeScript and ESLint |
 | `pnpm prisma migrate dev` | Apply migrations |
 | `pnpm prisma db seed` | Reset and re-create demo data (only demo rows are touched) |
@@ -52,7 +55,7 @@ The full spec is in [`BUILD_PROMPT.md`](BUILD_PROMPT.md). Design choices are in 
 - [x] **Phase 1:** foundation, sign up / log in, onboarding, sidebar, Settings, delete account, i18n (EN/HI/Hinglish/TE)
 - [x] **Phase 2:** Track sheet (weekly grid, Quick add, day details, trends, positive firsts, "worth discussing" badges, PDF export)
 - [x] **Phase 3:** CDC sessions (search by area or location, filters, Call / Directions / Save, demo badge, admin directory editor)
-- [ ] Phase 4: Chat with Manno
+- [x] **Phase 4:** Chat with Manno (EN / HI / Hinglish / TE: logging with confirm cards, gentle feedback, session search, urgent card, track sheet card; MCP tools; evals)
 - [ ] Phase 5 (optional): voice + polish
 
 ## Not in the demo yet (next steps)

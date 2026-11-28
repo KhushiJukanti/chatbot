@@ -21,6 +21,9 @@ jobs:
       DATABASE_URL_TEST: postgresql://sethu_app:ci_only_password@localhost:5432/sethu_test
       AUTH_SECRET: ci-only-secret-not-used-anywhere-else-0123456789
       TZ: Asia/Kolkata
+      LLM_PROVIDER: groq
+      LLM_MODEL: openai/gpt-oss-120b
+      LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -34,4 +37,10 @@ jobs:
       - run: pnpm prisma db seed
       - run: psql postgresql://sethu_app:ci_only_password@localhost:5432/sethu_demo -c "CREATE DATABASE sethu_test"
       - run: pnpm test
-      # Phase 2+: Playwright e2e. Phase 4: promptfoo evals (fail on banned words, missed red flags, etc.).
+      # Manno evals call the real LLM; they run only when the LLM_API_KEY secret is set.
+      - name: Manno evals
+        if: ${{ env.LLM_API_KEY != '' }}
+        env:
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+        run: pnpm eval
+      # Next: Playwright e2e (sign up → add child → quick add → grid → search sessions → chat and save).

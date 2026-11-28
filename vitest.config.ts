@@ -11,6 +11,11 @@ function fromDotEnv(key: string): string | undefined {
 
 // Integration tests use DATABASE_URL_TEST (a separate database). Without it they are skipped.
 const testDb = process.env.DATABASE_URL_TEST ?? fromDotEnv("DATABASE_URL_TEST") ?? "";
+const llm = {
+  LLM_PROVIDER: process.env.LLM_PROVIDER ?? fromDotEnv("LLM_PROVIDER") ?? "",
+  LLM_API_KEY: process.env.LLM_API_KEY ?? fromDotEnv("LLM_API_KEY") ?? "",
+  LLM_MODEL: process.env.LLM_MODEL ?? fromDotEnv("LLM_MODEL") ?? "",
+};
 if (testDb) process.env.DATABASE_URL_TEST = testDb; // visible to globalSetup (same process)
 
 export default defineConfig({
@@ -24,6 +29,7 @@ export default defineConfig({
       TZ: "Asia/Kolkata",
       DATABASE_URL: testDb,
       DATABASE_URL_TEST: testDb,
+      ...llm,
     },
   },
 });
